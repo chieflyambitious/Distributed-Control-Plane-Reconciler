@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: distributed-control-plane-reconciler
+
+reconciler:
+  fleet-size: 10000
+  coalescing-window-ms: 150
+  worker-threads: 32
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    distribution:
+      percentiles-histogram:
+        reconciler.convergence.latency: true

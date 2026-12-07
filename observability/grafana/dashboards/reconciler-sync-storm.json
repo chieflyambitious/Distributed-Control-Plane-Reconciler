@@ -1,0 +1,101 @@
+{
+  "title": "Distributed Control-Plane State Reconciler \u2014 Sync Storm",
+  "uid": "control-plane-reconciler-storm",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "RPC Load: Raw Inbound Flap Events vs. Coalesced RPCs/sec",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(reconciler_events_inbound_total[15s])",
+          "legendFormat": "Raw Inbound Events/sec"
+        },
+        {
+          "expr": "rate(reconciler_rpc_dispatched_total[15s])",
+          "legendFormat": "Coalesced RPCs/sec"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Reconciliation Convergence Latency (P50 / P95 / P99)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(reconciler_convergence_latency_seconds_bucket[30s])) by (le)) * 1000",
+          "legendFormat": "P50 (ms)"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(reconciler_convergence_latency_seconds_bucket[30s])) by (le)) * 1000",
+          "legendFormat": "P95 (ms)"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(reconciler_convergence_latency_seconds_bucket[30s])) by (le)) * 1000",
+          "legendFormat": "P99 (ms)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Sync Mode: Delta-Sync vs. Deterministic Full-Sync Fallback",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(reconciler_sync_delta_total[15s])",
+          "legendFormat": "Delta-Sync / sec"
+        },
+        {
+          "expr": "rate(reconciler_sync_fallback_full_total[15s])",
+          "legendFormat": "Full-Sync Fallback (Seq Gap) / sec"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Stale-Cache Rejections (Fencing Token) & Converged Nodes",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(reconciler_stale_rejected_total[15s])",
+          "legendFormat": "Stale Writes Rejected / sec"
+        },
+        {
+          "expr": "reconciler_fleet_converged_nodes / reconciler_fleet_total_nodes * 100",
+          "legendFormat": "Fleet Converged (%)"
+        }
+      ]
+    }
+  ]
+}
